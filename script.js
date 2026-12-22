@@ -310,7 +310,7 @@ function renderTaskList(listEl, visibleTasks, options) {
   listEl.innerHTML = '';
   const today = getToday();
 
-  visibleTasks.forEach((task) => {
+  visibleTasks.forEach((task, visIndex) => {
     const li = document.createElement('li');
     li.draggable = Boolean(allowReorder && editingId !== task.id);
     if (task.done) li.classList.add('done');
@@ -404,10 +404,23 @@ function renderTaskList(listEl, visibleTasks, options) {
       const editOptions = document.createElement('div');
       editOptions.className = 'edit-options';
 
+      const makeEditField = (labelText, control) => {
+        const wrap = document.createElement('label');
+        wrap.className = 'edit-field';
+        const cap = document.createElement('span');
+        cap.textContent = labelText;
+        wrap.appendChild(cap);
+        wrap.appendChild(control);
+        return wrap;
+      };
+
+      const editEntryDate = document.createElement('input');
+      editEntryDate.type = 'date';
+      editEntryDate.value = task.date;
+
       const editDate = document.createElement('input');
       editDate.type = 'date';
       editDate.value = task.dueDate;
-      editDate.title = 'Due date';
 
       const editStatus = createSelect(
         validStatuses.map((s) => ({ value: s, label: s })),
@@ -425,15 +438,17 @@ function renderTaskList(listEl, visibleTasks, options) {
         'edit-priority'
       );
 
-      editOptions.appendChild(editDate);
-      editOptions.appendChild(editStatus);
-      editOptions.appendChild(editPriority);
+      editOptions.appendChild(makeEditField('TASK DATE', editEntryDate));
+      editOptions.appendChild(makeEditField('DUE DATE', editDate));
+      editOptions.appendChild(makeEditField('STATUS', editStatus));
+      editOptions.appendChild(makeEditField('PRIORITY', editPriority));
 
       const finishEdit = () => {
         const newTitle = editTitle.value.trim();
         if (newTitle) {
           task.title = newTitle;
           task.notes = editNotes.value.trim();
+          task.date = editEntryDate.value || task.date;
           task.dueDate = editDate.value;
           task.priority = editPriority.value;
           task.tags = [
@@ -574,33 +589,33 @@ function renderTaskList(listEl, visibleTasks, options) {
     actions.className = 'task-actions';
 
     if (allowReorder) {
-      const realIndex = store.tasks.findIndex((t) => t.id === task.id);
+      const swapWithVisible = (neighborIdx) => {
+        const neighbor = visibleTasks[neighborIdx];
+        if (!neighbor) return;
+        const fromIdx = store.tasks.findIndex((t) => t.id === task.id);
+        const toIdx = store.tasks.findIndex((t) => t.id === neighbor.id);
+        if (fromIdx === -1 || toIdx === -1) return;
+        const [moved] = store.tasks.splice(fromIdx, 1);
+        store.tasks.splice(toIdx, 0, moved);
+        saveState();
+        refresh();
+      };
 
       const upBtn = document.createElement('button');
       upBtn.type = 'button';
       upBtn.className = 'move-btn';
       upBtn.textContent = '^';
       upBtn.title = 'Move up';
-      upBtn.disabled = realIndex <= 0;
-      upBtn.addEventListener('click', () => {
-        const [moved] = store.tasks.splice(realIndex, 1);
-        store.tasks.splice(realIndex - 1, 0, moved);
-        saveState();
-        refresh();
-      });
+      upBtn.disabled = visIndex === 0;
+      upBtn.addEventListener('click', () => swapWithVisible(visIndex - 1));
 
       const downBtn = document.createElement('button');
       downBtn.type = 'button';
       downBtn.className = 'move-btn';
       downBtn.textContent = 'v';
       downBtn.title = 'Move down';
-      downBtn.disabled = realIndex === store.tasks.length - 1;
-      downBtn.addEventListener('click', () => {
-        const [moved] = store.tasks.splice(realIndex, 1);
-        store.tasks.splice(realIndex + 1, 0, moved);
-        saveState();
-        refresh();
-      });
+      downBtn.disabled = visIndex === visibleTasks.length - 1;
+      downBtn.addEventListener('click', () => swapWithVisible(visIndex + 1));
 
       actions.appendChild(upBtn);
       actions.appendChild(downBtn);
@@ -650,17 +665,13 @@ function initLoginPage() {
   const signUpForm = document.getElementById('signup-form');
   const errBox = document.getElementById('auth-error');
   const noticeBox = document.getElementById('auth-notice');
+  const showPassToggle = document.getElementById('show-pass-toggle');
+  const guestBtn = document.getElementById('guest-btn');
 
   function showError(msg) {
     errBox.textContent = msg;
     errBox.classList.remove('hidden');
     noticeBox.classList.add('hidden');
-  }
-
-  function showNotice(msg) {
-    noticeBox.textContent = msg;
-    noticeBox.classList.remove('hidden');
-    errBox.classList.add('hidden');
   }
 
   function switchTab(mode) {
@@ -672,8 +683,19 @@ function initLoginPage() {
     signUpForm.classList.toggle('hidden', isSignIn);
   }
 
+  if (appState.users.length === 0) {
+    switchTab('signup');
+  }
+
   tabSignIn.addEventListener('click', () => switchTab('signin'));
   tabSignUp.addEventListener('click', () => switchTab('signup'));
+
+  showPassToggle.addEventListener('change', () => {
+    const inputType = showPassToggle.checked ? 'text' : 'password';
+    ['login-pass', 'reg-pass', 'reg-confirm'].forEach((id) => {
+      document.getElementById(id).type = inputType;
+    });
+  });
 
   signInForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -719,15 +741,76 @@ function initLoginPage() {
         : [];
     appState.legacyTasks = [];
     appState.userData[username] = { tasks: starterTasks, diaries: {} };
+    appState.currentUser = username;
     saveState();
+    window.location.href = 'index.html';
+  });
 
-    document.getElementById('login-user').value = username;
-    document.getElementById('login-pass').value = '';
-    document.getElementById('reg-user').value = '';
-    document.getElementById('reg-pass').value = '';
-    document.getElementById('reg-confirm').value = '';
-    switchTab('signin');
-    showNotice(`Account created for ${username}! Sign in below.`);
+  guestBtn.addEventListener('click', () => {
+    const today = getToday();
+    let guestUser = appState.users.find((u) => u.username.toLowerCase() === 'guest');
+    if (!guestUser) {
+      guestUser = { username: 'Guest', password: 'guestuser', createdAt: today };
+      appState.users.push(guestUser);
+      appState.userData.Guest = {
+        tasks: normalizeTasks(
+          [
+            {
+              id: Date.now(),
+              title: 'Explore Bit by Bit calendar and daily dashboard',
+              notes: 'Double-click any calendar date to view its tasks and diary.',
+              date: today,
+              dueDate: today,
+              status: 'In progress',
+              priority: 'high',
+              tags: ['welcome', 'demo']
+            },
+            {
+              id: Date.now() + 1,
+              title: 'Try custom background colors in Settings',
+              notes: '',
+              date: today,
+              dueDate: shiftDate(today, 2),
+              status: 'Not started',
+              priority: 'medium',
+              tags: ['theme']
+            },
+            {
+              id: Date.now() + 2,
+              title: 'Write a daily journal reflection',
+              notes: '',
+              date: today,
+              dueDate: '',
+              status: 'Completed',
+              done: true,
+              priority: 'low',
+              tags: ['journal']
+            }
+          ],
+          today
+        ),
+        diaries: {
+          [today]: {
+            date: today,
+            title: 'Welcome to Bit by Bit',
+            contentHtml:
+              'Taking life one small step at a time. Use <b>Tasks</b> to plan your day and <b>Diary</b> to log your mood and thoughts!',
+            contentText:
+              'Taking life one small step at a time. Use Tasks to plan your day and Diary to log your mood and thoughts!',
+            mood: 'happy',
+            isFavorite: true,
+            isLocked: false,
+            password: '',
+            updatedAt: Date.now()
+          }
+        }
+      };
+    }
+
+    appState.currentUser = guestUser.username;
+    appState.selectedDate = today;
+    saveState();
+    window.location.href = 'index.html';
   });
 }
 
@@ -962,7 +1045,8 @@ function initDashboardPage() {
       renderTaskList(taskList, dayTasks, {
         allowReorder: false,
         showDateBadge: false,
-        refresh
+        refresh,
+        showUndo
       });
     }
 
@@ -986,6 +1070,23 @@ function initDashboardPage() {
       favBadge.textContent = '[*] FAVORITE';
       diaryBadges.appendChild(favBadge);
     }
+
+    if (entry.isLocked && sessionUnlocked) {
+      const relockBtn = document.createElement('button');
+      relockBtn.type = 'button';
+      relockBtn.textContent = 'Lock View';
+      relockBtn.addEventListener('click', () => {
+        sessionUnlocked = false;
+        refresh();
+      });
+      diaryBadges.appendChild(relockBtn);
+    }
+
+    const editLink = document.createElement('a');
+    editLink.href = 'diary.html';
+    editLink.className = 'btn-link';
+    editLink.textContent = 'Edit';
+    diaryBadges.appendChild(editLink);
 
     const titleText = entry.title.trim() || 'Untitled Entry';
 
@@ -1050,6 +1151,7 @@ function initDashboardPage() {
     refresh();
   });
 
+  const showUndo = setupTaskUndo(refresh);
   refresh();
 }
 
@@ -1098,7 +1200,7 @@ function initTasksPage() {
 
     emptyBox.classList.add('hidden');
     renderTaskList(listEl, visible, {
-      allowReorder: scope === 'all',
+      allowReorder: true,
       showDateBadge: scope === 'all',
       refresh,
       showUndo
@@ -1315,6 +1417,7 @@ function initDiaryPage() {
   const lockedMsg = document.getElementById('diary-locked-msg');
   const wordCountEl = document.getElementById('word-count');
   const charCountEl = document.getElementById('char-count');
+  const saveStateEl = document.getElementById('save-state');
   const saveBtn = document.getElementById('save-diary-btn');
   const clearBtn = document.getElementById('clear-diary-btn');
   const noticeBar = document.getElementById('diary-notice');
@@ -1329,8 +1432,33 @@ function initDiaryPage() {
   let hiddenHtml = '';
   let hiddenText = '';
   let lockAction = 'lock';
+  let activeDiaryDate = appState.selectedDate;
+  let isDirty = false;
   let deletedDiarySnapshot = null;
   let diaryUndoTimer = null;
+
+  function setDirty(dirty) {
+    isDirty = dirty;
+    if (dirty) {
+      saveStateEl.textContent = ' | Unsaved *';
+      saveStateEl.className = 'unsaved-tag';
+    } else {
+      saveStateEl.textContent = '';
+      saveStateEl.className = '';
+    }
+  }
+
+  function updateToolbarState() {
+    if (isLocked) return;
+    rteBtns.forEach((btn) => {
+      const cmd = btn.dataset.cmd;
+      if (cmd === 'bold' || cmd === 'italic' || cmd === 'underline') {
+        try {
+          btn.classList.toggle('active', document.queryCommandState(cmd));
+        } catch {}
+      }
+    });
+  }
 
   function showNotice(msg) {
     noticeBar.textContent = msg;
@@ -1382,6 +1510,7 @@ function initDiaryPage() {
 
   function loadEntryForDate(dateStr) {
     updateHeaderUI();
+    activeDiaryDate = dateStr;
     dateInput.value = dateStr;
     lockPanel.classList.add('hidden');
     const existing = getUserStore().diaries[dateStr];
@@ -1405,9 +1534,11 @@ function initDiaryPage() {
     }
 
     syncLockView();
+    setDirty(false);
   }
 
-  function saveCurrentEntry(silent) {
+  function saveCurrentEntry(silent, targetDate) {
+    const dateKey = targetDate || activeDiaryDate;
     if (!isLocked) {
       hiddenTitle = titleInput.value.trim();
       hiddenHtml = editor.innerHTML.trim();
@@ -1419,8 +1550,8 @@ function initDiaryPage() {
       return false;
     }
 
-    getUserStore().diaries[appState.selectedDate] = {
-      date: appState.selectedDate,
+    getUserStore().diaries[dateKey] = {
+      date: dateKey,
       title: hiddenTitle,
       contentHtml: hiddenHtml,
       contentText: hiddenText,
@@ -1431,16 +1562,25 @@ function initDiaryPage() {
       updatedAt: Date.now()
     };
 
+    setDirty(false);
     saveState();
-    if (!silent) showNotice(`Diary saved for ${appState.selectedDate}!`);
+    if (!silent) showNotice(`Diary saved for ${dateKey}!`);
     return true;
   }
 
   dateInput.addEventListener('change', () => {
     if (!dateInput.value) return;
+    if (isDirty) {
+      const shouldSave = window.confirm('You have unsaved diary changes. Save them before switching dates?');
+      if (shouldSave) saveCurrentEntry(true, activeDiaryDate);
+    }
     appState.selectedDate = dateInput.value;
     saveState();
     loadEntryForDate(appState.selectedDate);
+  });
+
+  titleInput.addEventListener('input', () => {
+    if (!isLocked) setDirty(true);
   });
 
   moodBtns.forEach((btn) => {
@@ -1448,6 +1588,7 @@ function initDiaryPage() {
       if (isLocked) return;
       currentMood = currentMood === btn.dataset.mood ? '' : btn.dataset.mood;
       syncMoodUI();
+      setDirty(true);
     });
   });
 
@@ -1469,10 +1610,45 @@ function initDiaryPage() {
         document.execCommand('insertHorizontalRule', false, null);
       }
       updateWordCount();
+      updateToolbarState();
+      setDirty(true);
     });
   });
 
-  editor.addEventListener('input', updateWordCount);
+  editor.addEventListener('input', () => {
+    updateWordCount();
+    setDirty(true);
+  });
+
+  editor.addEventListener('keyup', updateToolbarState);
+  editor.addEventListener('mouseup', updateToolbarState);
+  document.addEventListener('selectionchange', () => {
+    if (document.activeElement === editor) updateToolbarState();
+  });
+
+  editor.addEventListener('paste', (e) => {
+    if (isLocked) return;
+    e.preventDefault();
+    const plain = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, plain);
+  });
+
+  document.querySelectorAll('.navbar a').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (isDirty) {
+        const shouldSave = window.confirm('You have unsaved diary changes. Save before leaving?');
+        if (shouldSave) saveCurrentEntry(true, activeDiaryDate);
+        setDirty(false);
+      }
+    });
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (isDirty) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
 
   starBtn.addEventListener('click', () => {
     if (isLocked) return;
@@ -1818,6 +1994,18 @@ function initSearchPage() {
     const tagVal = entryType === 'diary' ? 'all' : tagFilter.value;
     const sortMode = sortBy.value;
     const today = getToday();
+
+    const activeFilterCount = [
+      moodVal !== 'all',
+      lockVal !== 'all',
+      statusVal !== 'all',
+      urgVal !== 'all',
+      tagVal !== 'all',
+      entryType !== 'diary' && sortMode !== 'newest'
+    ].filter(Boolean).length;
+
+    toggleFiltersBtn.textContent =
+      activeFilterCount > 0 ? `More Filters (${activeFilterCount})` : 'More Filters';
 
     const hasTaskOnlyFilter = statusVal !== 'all' || urgVal !== 'all' || tagVal !== 'all';
     const hasDiaryOnlyFilter = moodVal !== 'all' || lockVal !== 'all';

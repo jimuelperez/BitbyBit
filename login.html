@@ -53,9 +53,19 @@
         <input type="password" id="reg-confirm" placeholder="Re-enter password" autocomplete="new-password">
       </div>
       <div class="form-actions">
-        <button type="submit" class="primary-btn">Register</button>
+        <button type="submit" class="primary-btn">Register &amp; Enter</button>
       </div>
     </form>
+
+    <div class="guest-box">
+      <label class="small-note" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 14px;">
+        <input type="checkbox" id="show-pass-toggle">
+        Show Passwords
+      </label>
+      <div>
+        <button type="button" id="guest-btn">Try Guest Demo</button>
+      </div>
+    </div>
   </div>
 
   <script src="script.js"></script>
