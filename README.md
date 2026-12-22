@@ -234,9 +234,7 @@ Bit by Bit is the web version of **ILRL (I Love Romanticizing Life)**, a C# WinF
 
 | Role | Name |
 |---|---|
-| Lead Programmer | Jim Perez |
-| GUI Designer | Gian Christian V. Vitug |
-| Logic Tester | Lex Albo |
+| Full Stack Developer | Jim Perez |
 
 The idea is the same as the original: getting things done goes better when you also look after how you feel.
 
