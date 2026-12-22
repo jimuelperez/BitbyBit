@@ -143,7 +143,8 @@ button:disabled {
 
 .nav-link.active,
 .filter-btn.active,
-.tab-btn.active {
+.tab-btn.active,
+.rte-btn.active {
   background: #222;
   color: #fff;
 }
@@ -820,14 +821,26 @@ input[type="checkbox"]:checked {
 }
 
 .edit-options {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
-  flex-wrap: wrap;
   margin-bottom: 8px;
+}
+
+.edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.edit-field span {
+  font-size: 7px;
+  color: #666;
 }
 
 .edit-options input,
 .edit-options select {
+  width: 100%;
   padding: 7px 9px;
   font-size: 8px;
 }
@@ -1203,9 +1216,33 @@ body.dark .nav-link:hover {
   background: #444a6b;
 }
 
+.guest-box {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 2px dashed #ccc;
+  text-align: center;
+}
+
+.unsaved-tag {
+  color: #b82020;
+}
+
+body.dark .unsaved-tag {
+  color: #ffe699;
+}
+
+body.dark .guest-box {
+  border-top-color: #444a6b;
+}
+
+body.dark .edit-field span {
+  color: #aaa;
+}
+
 body.dark .nav-link.active,
 body.dark .filter-btn.active,
-body.dark .tab-btn.active {
+body.dark .tab-btn.active,
+body.dark .rte-btn.active {
   background: #f0f0f0;
   color: #1f2233;
 }
