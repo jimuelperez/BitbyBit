@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ILRL Pixel | Diary</title>
+  <title>Bit by Bit | Diary</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -13,21 +13,15 @@
 <body data-page="diary">
   <div class="container">
     <div class="header">
-      <div>
-        <h1>MY DIARY</h1>
-        <p id="task-count">0 tasks left</p>
-      </div>
-      <div class="header-right">
-        <a href="tasks.html" class="btn-link">Go to Tasks</a>
-        <span id="current-user-pill" class="user-pill">User</span>
-        <button type="button" id="header-logout">Log Out</button>
-      </div>
+      <h1>DAILY DIARY</h1>
+      <p id="header-meta">0 active tasks</p>
     </div>
 
     <nav class="navbar">
       <a href="index.html" class="nav-link">Calendar</a>
       <a href="dashboard.html" class="nav-link">Day View</a>
       <a href="tasks.html" class="nav-link">Tasks</a>
+      <a href="add-task.html" class="nav-link">+ Task</a>
       <a href="diary.html" class="nav-link active">Diary</a>
       <a href="favorites.html" class="nav-link">Favorites</a>
       <a href="search.html" class="nav-link">Search</a>
@@ -46,17 +40,17 @@
       </div>
     </div>
 
-    <div id="lock-panel" class="page-card hidden">
+    <div id="lock-panel" class="page-card narrow-card hidden">
       <h3 id="lock-panel-title">Set Entry Password</h3>
       <div class="tag-input-row">
         <input type="password" id="lock-pass-input" placeholder="Enter password">
         <button type="button" id="lock-confirm-btn" class="primary-btn">OK</button>
         <button type="button" id="lock-cancel-btn">Cancel</button>
       </div>
-      <div id="lock-err" class="error-msg hidden" style="margin-top: 8px; margin-bottom: 0;"></div>
+      <div id="lock-err" class="error-msg hidden" style="margin-top: 10px; margin-bottom: 0;"></div>
     </div>
 
-    <div class="page-card">
+    <div class="page-card" style="margin-bottom: 0;">
       <div class="field">
         <label for="diary-title">Entry Title:</label>
         <input type="text" id="diary-title" placeholder="Entry title...">
@@ -91,8 +85,8 @@
         data-placeholder="Start writing... What happened today? What are you thinking about?"
       ></div>
 
-      <div id="diary-locked-msg" class="page-card hidden" style="margin-top: 8px; margin-bottom: 0;">
-        This diary entry is locked with a password. Click "Unlock Entry" above to view or edit it.
+      <div id="diary-locked-msg" class="page-card hidden" style="margin-top: 10px; margin-bottom: 0; text-align: center;">
+        This diary entry is locked with a password. Click "[LOCKED] Unlock" above to view or edit it.
       </div>
 
       <div class="diary-footer">
@@ -107,6 +101,11 @@
     </div>
 
     <div id="diary-notice" class="notice-bar hidden"></div>
+
+    <div id="undo-bar" class="hidden" role="status" aria-live="polite">
+      <span id="undo-text">Diary entry deleted.</span>
+      <button type="button" id="undo-btn">Undo</button>
+    </div>
   </div>
 
   <script src="script.js"></script>

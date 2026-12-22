@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ILRL Pixel | Daily Dashboard</title>
+  <title>Bit by Bit | Day View</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -13,20 +13,15 @@
 <body data-page="dashboard">
   <div class="container">
     <div class="header">
-      <div>
-        <h1>DAILY DASHBOARD</h1>
-        <p id="task-count">0 tasks left</p>
-      </div>
-      <div class="header-right">
-        <span id="current-user-pill" class="user-pill">User</span>
-        <button type="button" id="header-logout">Log Out</button>
-      </div>
+      <h1>DAILY DASHBOARD</h1>
+      <p id="header-meta">0 active tasks</p>
     </div>
 
     <nav class="navbar">
       <a href="index.html" class="nav-link">Calendar</a>
       <a href="dashboard.html" class="nav-link active">Day View</a>
       <a href="tasks.html" class="nav-link">Tasks</a>
+      <a href="add-task.html" class="nav-link">+ Task</a>
       <a href="diary.html" class="nav-link">Diary</a>
       <a href="favorites.html" class="nav-link">Favorites</a>
       <a href="search.html" class="nav-link">Search</a>
@@ -41,8 +36,8 @@
         <button type="button" id="next-day">&gt;</button>
       </div>
       <div class="header-right">
-        <a href="diary.html" class="btn-link primary-btn">+ Write Diary</a>
-        <a href="tasks.html" class="btn-link primary-btn">+ Manage Tasks</a>
+        <a href="diary.html" class="btn-link primary-btn">Write Diary</a>
+        <a href="add-task.html" class="btn-link primary-btn">+ Add Task</a>
       </div>
     </div>
 
@@ -61,7 +56,7 @@
       </div>
       <div class="stat-box">
         <span class="stat-label">MOOD</span>
-        <span id="stat-mood" class="stat-value">Unknown</span>
+        <span id="stat-mood" class="stat-value">None</span>
       </div>
     </div>
 
@@ -81,7 +76,7 @@
           <h3 id="dash-diary-title" class="diary-preview-title"></h3>
 
           <div id="dash-unlock-box" class="page-card hidden">
-            <p class="small-note" style="margin-bottom: 8px;">This diary entry is locked. Enter password for temporary view:</p>
+            <p class="small-note" style="margin-bottom: 10px;">Locked entry. Enter password for temporary view:</p>
             <div class="tag-input-row">
               <input type="password" id="dash-unlock-pass" placeholder="Entry password">
               <button type="button" id="dash-unlock-btn" class="primary-btn">Unlock</button>
@@ -96,14 +91,14 @@
       <section class="dash-panel">
         <div class="panel-head">
           <h2>DAY'S TASKS</h2>
-          <a href="tasks.html" class="btn-link">Edit List</a>
+          <a href="tasks.html" class="btn-link">All Tasks</a>
         </div>
 
         <ul id="todo-list"></ul>
 
         <div id="dash-tasks-empty" class="empty-box hidden">
           <p>No tasks logged for this day.</p>
-          <a href="tasks.html" class="btn-link primary-btn">Add Tasks</a>
+          <a href="add-task.html" class="btn-link primary-btn">+ Add Task</a>
         </div>
       </section>
     </div>

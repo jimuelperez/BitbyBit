@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ILRL Pixel | Tasks</title>
+  <title>Bit by Bit | Tasks</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -13,21 +13,15 @@
 <body data-page="tasks">
   <div class="container">
     <div class="header">
-      <div>
-        <h1>TASK MANAGER</h1>
-        <p id="task-count">0 tasks left</p>
-      </div>
-      <div class="header-right">
-        <a href="diary.html" class="btn-link">Go to Diary</a>
-        <span id="current-user-pill" class="user-pill">User</span>
-        <button type="button" id="header-logout">Log Out</button>
-      </div>
+      <h1>MY TASKS</h1>
+      <p id="header-meta">0 active tasks</p>
     </div>
 
     <nav class="navbar">
       <a href="index.html" class="nav-link">Calendar</a>
       <a href="dashboard.html" class="nav-link">Day View</a>
       <a href="tasks.html" class="nav-link active">Tasks</a>
+      <a href="add-task.html" class="nav-link">+ Task</a>
       <a href="diary.html" class="nav-link">Diary</a>
       <a href="favorites.html" class="nav-link">Favorites</a>
       <a href="search.html" class="nav-link">Search</a>
@@ -42,7 +36,7 @@
         <input type="date" id="task-date" aria-label="Task entry date">
       </div>
       <div class="header-right">
-        <button type="button" id="save-tasks-btn" class="primary-btn" title="Ctrl+S">Save (Ctrl+S)</button>
+        <a href="add-task.html" class="btn-link primary-btn">+ New Task</a>
         <button type="button" id="trash-tasks-btn" class="delete-btn">Clear Shown</button>
       </div>
     </div>
@@ -54,61 +48,12 @@
       <span id="progress-text">0/0 DONE (0%)</span>
     </div>
 
-    <form id="add-task-form" class="page-card">
-      <div class="field">
-        <label for="todo-input">New Task (Ctrl+N):</label>
-        <input type="text" id="todo-input" placeholder="Add a new task...">
-      </div>
-
-      <div class="field">
-        <label for="todo-notes">Notes (optional):</label>
-        <input type="text" id="todo-notes" placeholder="Extra details...">
-      </div>
-
-      <div class="field-grid">
-        <div class="field">
-          <label for="due-date">Due Date:</label>
-          <input type="date" id="due-date">
-        </div>
-
-        <div class="field">
-          <label for="task-status">Status:</label>
-          <select id="task-status">
-            <option value="Not started" selected>Not started</option>
-            <option value="In progress">In progress</option>
-            <option value="Pending">Pending</option>
-            <option value="Completed">Completed</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="priority">Priority:</label>
-          <select id="priority">
-            <option value="low">Low</option>
-            <option value="medium" selected>Medium</option>
-            <option value="high">High</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="tag-input">Custom #Tags (Enter or comma to add):</label>
-        <div class="tag-input-row">
-          <input type="text" id="tag-input" placeholder="e.g. school, work, personal">
-          <button type="button" id="add-tag-btn">+ Tag</button>
-        </div>
-        <div id="draft-tags" class="chip-list"></div>
-      </div>
-
-      <div class="form-actions">
-        <button type="submit" class="primary-btn">Add Task</button>
-      </div>
-    </form>
-
-    <div id="task-notice" class="notice-bar hidden" style="margin-top: 0; margin-bottom: 14px;"></div>
-
     <ul id="todo-list"></ul>
-    <p id="empty-msg" class="muted-msg hidden">No tasks yet. Add one above!</p>
+
+    <div id="empty-box" class="empty-box hidden">
+      <p id="empty-msg">No tasks for this date yet.</p>
+      <a href="add-task.html" class="btn-link primary-btn">+ Add a Task</a>
+    </div>
 
     <div id="undo-bar" class="hidden" role="status" aria-live="polite">
       <span id="undo-text">Task deleted.</span>
