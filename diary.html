@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ILRL Pixel | Diary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23222'/%3E%3Crect x='1' y='1' width='14' height='14' fill='%23f4f1de'/%3E%3Crect x='3' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='5' y='10' width='2' height='2' fill='%23222'/%3E%3Crect x='7' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%23222'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%23222'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="diary">
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>MY DIARY</h1>
+        <p id="task-count">0 tasks left</p>
+      </div>
+      <div class="header-right">
+        <a href="tasks.html" class="btn-link">Go to Tasks</a>
+        <span id="current-user-pill" class="user-pill">User</span>
+        <button type="button" id="header-logout">Log Out</button>
+      </div>
+    </div>
+
+    <nav class="navbar">
+      <a href="index.html" class="nav-link">Calendar</a>
+      <a href="dashboard.html" class="nav-link">Day View</a>
+      <a href="tasks.html" class="nav-link">Tasks</a>
+      <a href="diary.html" class="nav-link active">Diary</a>
+      <a href="favorites.html" class="nav-link">Favorites</a>
+      <a href="search.html" class="nav-link">Search</a>
+      <a href="completed.html" class="nav-link">Done</a>
+      <a href="settings.html" class="nav-link">Settings</a>
+    </nav>
+
+    <div class="date-bar">
+      <div class="date-controls">
+        <label for="diary-date" class="small-note">Entry Date:</label>
+        <input type="date" id="diary-date">
+      </div>
+      <div class="header-right">
+        <button type="button" id="star-btn" class="star-btn">[ ] Favorite</button>
+        <button type="button" id="lock-btn" class="lock-btn">Lock Entry</button>
+      </div>
+    </div>
+
+    <div id="lock-panel" class="page-card hidden">
+      <h3 id="lock-panel-title">Set Entry Password</h3>
+      <div class="tag-input-row">
+        <input type="password" id="lock-pass-input" placeholder="Enter password">
+        <button type="button" id="lock-confirm-btn" class="primary-btn">OK</button>
+        <button type="button" id="lock-cancel-btn">Cancel</button>
+      </div>
+      <div id="lock-err" class="error-msg hidden" style="margin-top: 8px; margin-bottom: 0;"></div>
+    </div>
+
+    <div class="page-card">
+      <div class="field">
+        <label for="diary-title">Entry Title:</label>
+        <input type="text" id="diary-title" placeholder="Entry title...">
+      </div>
+
+      <div class="field">
+        <label>Today's Mood <span id="mood-indicator" class="small-note"></span></label>
+        <div class="mood-grid">
+          <button type="button" class="mood-btn" data-mood="happy">:) Happy</button>
+          <button type="button" class="mood-btn" data-mood="sad">:( Sad</button>
+          <button type="button" class="mood-btn" data-mood="angry">:{ Angry</button>
+          <button type="button" class="mood-btn" data-mood="anxious">:S Anxious</button>
+          <button type="button" class="mood-btn" data-mood="calm">:| Calm</button>
+          <button type="button" class="mood-btn" data-mood="excited">:D Excited</button>
+        </div>
+      </div>
+
+      <div id="rte-toolbar" class="rte-toolbar">
+        <button type="button" class="rte-btn" data-cmd="bold" title="Bold">B</button>
+        <button type="button" class="rte-btn" data-cmd="italic" title="Italic">I</button>
+        <button type="button" class="rte-btn" data-cmd="underline" title="Underline">U</button>
+        <button type="button" class="rte-btn" data-cmd="h1" title="Header 1">H1</button>
+        <button type="button" class="rte-btn" data-cmd="h2" title="Header 2">H2</button>
+        <button type="button" class="rte-btn" data-cmd="quote" title="Quote">"</button>
+        <button type="button" class="rte-btn" data-cmd="hr" title="Divider">--</button>
+      </div>
+
+      <div
+        id="diary-editor"
+        class="rich-editor"
+        contenteditable="true"
+        data-placeholder="Start writing... What happened today? What are you thinking about?"
+      ></div>
+
+      <div id="diary-locked-msg" class="page-card hidden" style="margin-top: 8px; margin-bottom: 0;">
+        This diary entry is locked with a password. Click "Unlock Entry" above to view or edit it.
+      </div>
+
+      <div class="diary-footer">
+        <div class="word-stats">
+          <span id="word-count">0 words</span> | <span id="char-count">0 characters</span>
+        </div>
+        <div class="header-right">
+          <button type="button" id="save-diary-btn" class="primary-btn">Save Entry (Ctrl+S)</button>
+          <button type="button" id="clear-diary-btn" class="delete-btn">Delete Entry</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="diary-notice" class="notice-bar hidden"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

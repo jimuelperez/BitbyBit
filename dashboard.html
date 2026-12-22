@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ILRL Pixel | Daily Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23222'/%3E%3Crect x='1' y='1' width='14' height='14' fill='%23f4f1de'/%3E%3Crect x='3' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='5' y='10' width='2' height='2' fill='%23222'/%3E%3Crect x='7' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%23222'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%23222'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="dashboard">
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>DAILY DASHBOARD</h1>
+        <p id="task-count">0 tasks left</p>
+      </div>
+      <div class="header-right">
+        <span id="current-user-pill" class="user-pill">User</span>
+        <button type="button" id="header-logout">Log Out</button>
+      </div>
+    </div>
+
+    <nav class="navbar">
+      <a href="index.html" class="nav-link">Calendar</a>
+      <a href="dashboard.html" class="nav-link active">Day View</a>
+      <a href="tasks.html" class="nav-link">Tasks</a>
+      <a href="diary.html" class="nav-link">Diary</a>
+      <a href="favorites.html" class="nav-link">Favorites</a>
+      <a href="search.html" class="nav-link">Search</a>
+      <a href="completed.html" class="nav-link">Done</a>
+      <a href="settings.html" class="nav-link">Settings</a>
+    </nav>
+
+    <div class="date-bar">
+      <div class="date-controls">
+        <button type="button" id="prev-day">&lt;</button>
+        <input type="date" id="dash-date" aria-label="Selected date">
+        <button type="button" id="next-day">&gt;</button>
+      </div>
+      <div class="header-right">
+        <a href="diary.html" class="btn-link primary-btn">+ Write Diary</a>
+        <a href="tasks.html" class="btn-link primary-btn">+ Manage Tasks</a>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="stat-label">SELECTED DATE</span>
+        <span id="stat-date" class="stat-value">----</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">TASKS PENDING</span>
+        <span id="stat-tasks" class="stat-value">0 Tasks</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">DIARY STATUS</span>
+        <span id="stat-diary" class="stat-value">Empty</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">MOOD</span>
+        <span id="stat-mood" class="stat-value">Unknown</span>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <section class="dash-panel">
+        <div class="panel-head">
+          <h2>DIARY ENTRY</h2>
+          <div id="dash-diary-badges" class="header-right"></div>
+        </div>
+
+        <div id="dash-diary-empty" class="empty-box hidden">
+          <p>No diary entry for this day.</p>
+          <a href="diary.html" class="btn-link primary-btn">Create Diary</a>
+        </div>
+
+        <div id="dash-diary-view">
+          <h3 id="dash-diary-title" class="diary-preview-title"></h3>
+
+          <div id="dash-unlock-box" class="page-card hidden">
+            <p class="small-note" style="margin-bottom: 8px;">This diary entry is locked. Enter password for temporary view:</p>
+            <div class="tag-input-row">
+              <input type="password" id="dash-unlock-pass" placeholder="Entry password">
+              <button type="button" id="dash-unlock-btn" class="primary-btn">Unlock</button>
+            </div>
+            <div id="dash-unlock-err" class="error-msg hidden" style="margin-top: 8px; margin-bottom: 0;">Incorrect password.</div>
+          </div>
+
+          <div id="dash-diary-body" class="diary-preview-body rich-editor"></div>
+        </div>
+      </section>
+
+      <section class="dash-panel">
+        <div class="panel-head">
+          <h2>DAY'S TASKS</h2>
+          <a href="tasks.html" class="btn-link">Edit List</a>
+        </div>
+
+        <ul id="todo-list"></ul>
+
+        <div id="dash-tasks-empty" class="empty-box hidden">
+          <p>No tasks logged for this day.</p>
+          <a href="tasks.html" class="btn-link primary-btn">Add Tasks</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

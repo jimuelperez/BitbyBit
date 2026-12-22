@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ILRL Pixel | Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23222'/%3E%3Crect x='1' y='1' width='14' height='14' fill='%23f4f1de'/%3E%3Crect x='3' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='5' y='10' width='2' height='2' fill='%23222'/%3E%3Crect x='7' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%23222'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%23222'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="settings">
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>SETTINGS</h1>
+        <p id="task-count">0 tasks left</p>
+      </div>
+      <div class="header-right">
+        <span id="current-user-pill" class="user-pill">User</span>
+        <button type="button" id="header-logout">Log Out</button>
+      </div>
+    </div>
+
+    <nav class="navbar">
+      <a href="index.html" class="nav-link">Calendar</a>
+      <a href="dashboard.html" class="nav-link">Day View</a>
+      <a href="tasks.html" class="nav-link">Tasks</a>
+      <a href="diary.html" class="nav-link">Diary</a>
+      <a href="favorites.html" class="nav-link">Favorites</a>
+      <a href="search.html" class="nav-link">Search</a>
+      <a href="completed.html" class="nav-link">Done</a>
+      <a href="settings.html" class="nav-link active">Settings</a>
+    </nav>
+
+    <div id="settings-box" class="page-card">
+      <div class="setting-group">
+        <label for="bg-color">Background Color:</label>
+        <div class="color-row">
+          <input type="color" id="bg-color" value="#f4f1de" title="Choose background color">
+          <button type="button" id="reset-color">Reset</button>
+        </div>
+        <div class="presets">
+          <button type="button" class="preset" data-color="#f4f1de" style="background: #f4f1de;" title="Cream" aria-label="Cream background"></button>
+          <button type="button" class="preset" data-color="#cdeac0" style="background: #cdeac0;" title="Mint" aria-label="Mint background"></button>
+          <button type="button" class="preset" data-color="#bde0fe" style="background: #bde0fe;" title="Sky Blue" aria-label="Sky Blue background"></button>
+          <button type="button" class="preset" data-color="#ffc8dd" style="background: #ffc8dd;" title="Pink" aria-label="Pink background"></button>
+          <button type="button" class="preset" data-color="#2b2d42" style="background: #2b2d42;" title="Dark Slate" aria-label="Dark Slate background"></button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="dark-mode">
+          Dark Mode
+        </label>
+
+        <div class="font-setting">
+          <label for="font-size">Text Size:</label>
+          <select id="font-size">
+            <option value="small">Small</option>
+            <option value="normal" selected>Normal</option>
+            <option value="large">Large</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span class="setting-title">Backup Tasks &amp; Diary:</span>
+        <div class="backup-btns">
+          <button type="button" id="export-btn">Export JSON</button>
+          <button type="button" id="import-btn">Import JSON</button>
+          <input type="file" id="import-file" accept=".json" class="hidden">
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span id="account-user" class="setting-title">Account: ----</span>
+        <button type="button" id="logout-btn" class="delete-btn">Log Out</button>
+      </div>
+    </div>
+
+    <div id="backup-status" class="notice-bar hidden" role="status" aria-live="polite">
+      <span id="backup-msg">Saved!</span>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

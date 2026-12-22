@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ILRL Pixel | Calendar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23222'/%3E%3Crect x='1' y='1' width='14' height='14' fill='%23f4f1de'/%3E%3Crect x='3' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='5' y='10' width='2' height='2' fill='%23222'/%3E%3Crect x='7' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%23222'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%23222'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="calendar">
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>ILRL // CALENDAR</h1>
+        <p id="task-count">0 tasks left</p>
+      </div>
+      <div class="header-right">
+        <button type="button" id="sidebar-btn">Filters</button>
+        <span id="current-user-pill" class="user-pill">User</span>
+        <button type="button" id="header-logout">Log Out</button>
+      </div>
+    </div>
+
+    <nav class="navbar">
+      <a href="index.html" class="nav-link active">Calendar</a>
+      <a href="dashboard.html" class="nav-link">Day View</a>
+      <a href="tasks.html" class="nav-link">Tasks</a>
+      <a href="diary.html" class="nav-link">Diary</a>
+      <a href="favorites.html" class="nav-link">Favorites</a>
+      <a href="search.html" class="nav-link">Search</a>
+      <a href="completed.html" class="nav-link">Done</a>
+      <a href="settings.html" class="nav-link">Settings</a>
+    </nav>
+
+    <div class="cal-layout">
+      <aside id="filter-sidebar" class="filter-sidebar hidden">
+        <h3>HISTORY FILTERS</h3>
+
+        <div class="sidebar-group">
+          <button type="button" class="acc-toggle" data-target="acc-moods">&gt; Diary Moods</button>
+          <div id="acc-moods" class="acc-list hidden">
+            <button type="button" class="acc-item" data-ftype="mood" data-fval="happy">:) Happy</button>
+            <button type="button" class="acc-item" data-ftype="mood" data-fval="sad">:( Sad</button>
+            <button type="button" class="acc-item" data-ftype="mood" data-fval="angry">:{ Angry</button>
+            <button type="button" class="acc-item" data-ftype="mood" data-fval="anxious">:S Anxious</button>
+            <button type="button" class="acc-item" data-ftype="mood" data-fval="calm">:| Calm</button>
+            <button type="button" class="acc-item" data-ftype="mood" data-fval="excited">:D Excited</button>
+          </div>
+        </div>
+
+        <div class="sidebar-group">
+          <button type="button" class="acc-toggle" data-target="acc-lock">&gt; Lock Status</button>
+          <div id="acc-lock" class="acc-list hidden">
+            <button type="button" class="acc-item" data-ftype="lock" data-fval="locked">[LOCKED] Entries</button>
+          </div>
+        </div>
+
+        <div class="sidebar-group">
+          <button type="button" class="acc-toggle" data-target="acc-status">&gt; Task Status</button>
+          <div id="acc-status" class="acc-list hidden">
+            <button type="button" class="acc-item" data-ftype="status" data-fval="Not started">Not started</button>
+            <button type="button" class="acc-item" data-ftype="status" data-fval="In progress">In progress</button>
+            <button type="button" class="acc-item" data-ftype="status" data-fval="Pending">Pending</button>
+            <button type="button" class="acc-item" data-ftype="status" data-fval="Completed">Completed</button>
+          </div>
+        </div>
+
+        <div class="sidebar-group">
+          <button type="button" class="acc-toggle" data-target="acc-urgency">&gt; Due Urgency</button>
+          <div id="acc-urgency" class="acc-list hidden">
+            <button type="button" class="acc-item" data-ftype="urgency" data-fval="overdue">Overdue</button>
+            <button type="button" class="acc-item" data-ftype="urgency" data-fval="urgent">Urgent</button>
+            <button type="button" class="acc-item" data-ftype="urgency" data-fval="upcoming">Upcoming</button>
+          </div>
+        </div>
+
+        <div class="sidebar-group">
+          <button type="button" class="acc-toggle" data-target="acc-tags">&gt; Task #Tags</button>
+          <div id="acc-tags" class="acc-list hidden"></div>
+        </div>
+      </aside>
+
+      <div class="cal-main">
+        <div class="cal-nav">
+          <button type="button" id="prev-month">&lt; Prev</button>
+          <h2 id="cal-month-label">MONTH YYYY</h2>
+          <div class="header-right">
+            <button type="button" id="today-btn">Today</button>
+            <button type="button" id="next-month">Next &gt;</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <div>SUN</div>
+          <div>MON</div>
+          <div>TUE</div>
+          <div>WED</div>
+          <div>THU</div>
+          <div>FRI</div>
+          <div>SAT</div>
+        </div>
+
+        <div id="cal-grid" class="cal-grid"></div>
+
+        <div class="page-card cal-selected-bar">
+          <div>
+            <span id="selected-date-label" style="font-size: 9px;">Selected: ----</span>
+            <p class="small-note" style="margin-top: 5px;">Click a date to select, double-click for Day View.</p>
+          </div>
+          <div class="header-right">
+            <button type="button" id="open-day-btn" class="primary-btn">Day View</button>
+            <button type="button" id="open-tasks-btn">Tasks</button>
+            <button type="button" id="open-diary-btn">Diary</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ILRL Pixel | Search &amp; Filters</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23222'/%3E%3Crect x='1' y='1' width='14' height='14' fill='%23f4f1de'/%3E%3Crect x='3' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='5' y='10' width='2' height='2' fill='%23222'/%3E%3Crect x='7' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%23222'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%23222'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="search">
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>UNIVERSAL SEARCH</h1>
+        <p id="task-count">0 tasks left</p>
+      </div>
+      <div class="header-right">
+        <span id="current-user-pill" class="user-pill">User</span>
+        <button type="button" id="header-logout">Log Out</button>
+      </div>
+    </div>
+
+    <nav class="navbar">
+      <a href="index.html" class="nav-link">Calendar</a>
+      <a href="dashboard.html" class="nav-link">Day View</a>
+      <a href="tasks.html" class="nav-link">Tasks</a>
+      <a href="diary.html" class="nav-link">Diary</a>
+      <a href="favorites.html" class="nav-link">Favorites</a>
+      <a href="search.html" class="nav-link active">Search</a>
+      <a href="completed.html" class="nav-link">Done</a>
+      <a href="settings.html" class="nav-link">Settings</a>
+    </nav>
+
+    <div class="page-card">
+      <div class="search-row">
+        <input type="text" id="search-input" placeholder="Search title, text, #tags, mood, status...">
+        <select id="type-filter" aria-label="Entry type">
+          <option value="all">Type: All</option>
+          <option value="diary">Diary Only</option>
+          <option value="tasks">Tasks Only</option>
+        </select>
+      </div>
+
+      <div class="filter-grid">
+        <select id="mood-filter" aria-label="Filter by mood">
+          <option value="all">Mood: All</option>
+          <option value="happy">:) Happy</option>
+          <option value="sad">:( Sad</option>
+          <option value="angry">:{ Angry</option>
+          <option value="anxious">:S Anxious</option>
+          <option value="calm">:| Calm</option>
+          <option value="excited">:D Excited</option>
+        </select>
+
+        <select id="lock-filter" aria-label="Filter by lock">
+          <option value="all">Lock: All</option>
+          <option value="locked">Locked Only</option>
+          <option value="unlocked">Unlocked Only</option>
+        </select>
+
+        <select id="status-filter" aria-label="Filter by task status">
+          <option value="all">Status: All</option>
+          <option value="Not started">Not started</option>
+          <option value="In progress">In progress</option>
+          <option value="Pending">Pending</option>
+          <option value="Completed">Completed</option>
+        </select>
+
+        <select id="urgency-filter" aria-label="Filter by urgency">
+          <option value="all">Due: All</option>
+          <option value="overdue">Overdue</option>
+          <option value="urgent">Urgent</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="none">No Due Date</option>
+        </select>
+
+        <select id="tag-filter" aria-label="Filter by tag">
+          <option value="all">#Tag: All</option>
+        </select>
+
+        <select id="sort-by" aria-label="Sort results">
+          <option value="newest">Sort: Newest</option>
+          <option value="due">Sort: Due Date</option>
+          <option value="priority">Sort: Priority</option>
+        </select>
+      </div>
+
+      <div class="filter-row">
+        <span id="result-count" class="small-note">0 results found</span>
+        <button type="button" id="reset-filters">Reset Filters</button>
+      </div>
+    </div>
+
+    <div id="diary-results-wrap" class="hidden">
+      <div id="diary-results-head" class="section-heading">DIARY ENTRIES</div>
+      <div id="diary-results"></div>
+    </div>
+
+    <div id="task-results-wrap" class="hidden">
+      <div id="task-results-head" class="section-heading">TASKS</div>
+      <ul id="todo-list"></ul>
+    </div>
+
+    <p id="empty-msg" class="muted-msg hidden">No entries match your search.</p>
+
+    <div id="undo-bar" class="hidden" role="status" aria-live="polite">
+      <span id="undo-text">Task deleted.</span>
+      <button type="button" id="undo-btn">Undo</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

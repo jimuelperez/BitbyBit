@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ILRL Pixel | Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23222'/%3E%3Crect x='1' y='1' width='14' height='14' fill='%23f4f1de'/%3E%3Crect x='3' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='5' y='10' width='2' height='2' fill='%23222'/%3E%3Crect x='7' y='8' width='2' height='2' fill='%23222'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%23222'/%3E%3Crect x='11' y='4' width='2' height='2' fill='%23222'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="login">
+  <div class="container auth-container">
+    <div class="header">
+      <div>
+        <h1>ILRL // PIXEL</h1>
+        <p class="sub-info">Journal &amp; To-Do Planner</p>
+      </div>
+    </div>
+
+    <div class="navbar">
+      <button type="button" id="tab-signin" class="tab-btn active">Sign In</button>
+      <button type="button" id="tab-signup" class="tab-btn">Create Account</button>
+    </div>
+
+    <div id="auth-error" class="error-msg hidden"></div>
+    <div id="auth-notice" class="notice-bar hidden" style="margin-top: 0; margin-bottom: 12px;"></div>
+
+    <form id="signin-form" class="page-card">
+      <div class="field">
+        <label for="login-user">Username:</label>
+        <input type="text" id="login-user" placeholder="Enter username" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="login-pass">Password:</label>
+        <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="primary-btn">Sign In</button>
+      </div>
+    </form>
+
+    <form id="signup-form" class="page-card hidden">
+      <div class="field">
+        <label for="reg-user">New Username:</label>
+        <input type="text" id="reg-user" placeholder="Choose username" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="reg-pass">Password (6+ chars):</label>
+        <input type="password" id="reg-pass" placeholder="Min 6 characters" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="reg-confirm">Confirm Password:</label>
+        <input type="password" id="reg-confirm" placeholder="Re-enter password" autocomplete="new-password">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="primary-btn">Register</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
