@@ -22,6 +22,13 @@ const moodColors = {
   excited: '#ab47bc'
 };
 
+const statusClassMap = {
+  'Not started': 'status-ns',
+  'In progress': 'status-ip',
+  Pending: 'status-pn',
+  Completed: 'status-cp'
+};
+
 function getToday() {
   const now = new Date();
   const y = now.getFullYear();
@@ -48,7 +55,7 @@ function getDayDiff(dueStr, todayStr) {
 }
 
 function getUrgency(task, todayStr) {
-  if (!task.dueDate) return { key: 'none', label: 'NO DUE DATE', cls: 'urg-none' };
+  if (!task.dueDate) return { key: 'none', label: '', cls: 'urg-none' };
   if (task.done) return { key: 'done', label: `Due ${task.dueDate}`, cls: 'urg-none' };
   const diff = getDayDiff(task.dueDate, todayStr);
   if (diff < 0) return { key: 'overdue', label: `OVERDUE (${task.dueDate})`, cls: 'urg-overdue' };
@@ -227,14 +234,11 @@ function applyTheme() {
 }
 
 function updateHeaderUI() {
-  const pill = document.getElementById('current-user-pill');
-  if (pill) pill.textContent = appState.currentUser;
-
-  const taskCount = document.getElementById('task-count');
-  if (taskCount && appState.currentUser) {
-    const left = getUserStore().tasks.filter((t) => !t.done).length;
-    taskCount.textContent = left === 1 ? '1 active task' : `${left} active tasks`;
-  }
+  const meta = document.getElementById('header-meta');
+  if (!meta || !appState.currentUser) return;
+  const left = getUserStore().tasks.filter((t) => !t.done).length;
+  const countText = left === 1 ? '1 active task' : `${left} active tasks`;
+  meta.textContent = `${appState.currentUser}  |  ${countText}`;
 }
 
 function logOut() {
@@ -268,7 +272,7 @@ function setTaskStatus(task, newStatus) {
   }
 }
 
-function setupUndo(onRestore) {
+function setupTaskUndo(onRestore) {
   const undoBar = document.getElementById('undo-bar');
   const undoText = document.getElementById('undo-text');
   const undoBtn = document.getElementById('undo-btn');
@@ -514,24 +518,40 @@ function renderTaskList(listEl, visibleTasks, options) {
     const meta = document.createElement('div');
     meta.className = 'task-meta';
 
-    const urg = getUrgency(task, today);
-    const urgBadge = document.createElement('span');
-    urgBadge.className = `badge ${urg.cls}`;
-    urgBadge.textContent = urg.label;
-    meta.appendChild(urgBadge);
+    const statusBtn = document.createElement('button');
+    statusBtn.type = 'button';
+    statusBtn.className = `status-badge ${statusClassMap[task.status] || 'status-ns'}`;
+    statusBtn.textContent = task.status;
+    statusBtn.title = 'Click to cycle status';
+    statusBtn.addEventListener('click', () => {
+      const idx = validStatuses.indexOf(task.status);
+      const nextStatus = validStatuses[(idx + 1) % validStatuses.length];
+      setTaskStatus(task, nextStatus);
+      saveState();
+      refresh();
+    });
+    meta.appendChild(statusBtn);
 
     const prioBadge = document.createElement('span');
     prioBadge.className = `badge priority-${task.priority}`;
     prioBadge.textContent = task.priority.toUpperCase();
     meta.appendChild(prioBadge);
 
+    const urg = getUrgency(task, today);
+    if (urg.label) {
+      const urgBadge = document.createElement('span');
+      urgBadge.className = `badge ${urg.cls}`;
+      urgBadge.textContent = urg.label;
+      meta.appendChild(urgBadge);
+    }
+
     if (showDateBadge) {
       const dayBadge = document.createElement('button');
       dayBadge.type = 'button';
       dayBadge.className = 'badge';
       dayBadge.style.boxShadow = 'none';
-      dayBadge.textContent = `Day ${task.date}`;
-      dayBadge.title = 'Open Daily Dashboard for this date';
+      dayBadge.textContent = task.date;
+      dayBadge.title = 'Open Day View for this date';
       dayBadge.addEventListener('click', () => {
         appState.selectedDate = task.date;
         saveState();
@@ -548,31 +568,6 @@ function renderTaskList(listEl, visibleTasks, options) {
     });
 
     body.appendChild(meta);
-
-    const statusRow = document.createElement('div');
-    statusRow.className = 'status-pills';
-    const statusClsMap = {
-      'Not started': 'active-ns',
-      'In progress': 'active-ip',
-      Pending: 'active-pn',
-      Completed: 'active-cp'
-    };
-
-    validStatuses.forEach((st) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'status-pill';
-      if (task.status === st) btn.classList.add(statusClsMap[st]);
-      btn.textContent = st;
-      btn.addEventListener('click', () => {
-        setTaskStatus(task, st);
-        saveState();
-        refresh();
-      });
-      statusRow.appendChild(btn);
-    });
-
-    body.appendChild(statusRow);
     left.appendChild(body);
 
     const actions = document.createElement('div');
@@ -736,12 +731,12 @@ function initLoginPage() {
   });
 }
 
-/* 2. Monthly Calendar & History Filter Sidebar (index.html) */
+/* 2. Monthly Calendar & Filter Drawer (index.html) */
 function initCalendarPage() {
   const grid = document.getElementById('cal-grid');
   const monthLabel = document.getElementById('cal-month-label');
   const selectedLabel = document.getElementById('selected-date-label');
-  const sidebar = document.getElementById('filter-sidebar');
+  const filterDrawer = document.getElementById('filter-drawer');
   const sidebarBtn = document.getElementById('sidebar-btn');
   const accTags = document.getElementById('acc-tags');
 
@@ -760,7 +755,7 @@ function initCalendarPage() {
     if (tags.length === 0) {
       const empty = document.createElement('span');
       empty.className = 'small-note';
-      empty.textContent = '(None yet)';
+      empty.textContent = '(No #tags yet)';
       accTags.appendChild(empty);
       return;
     }
@@ -870,16 +865,8 @@ function initCalendarPage() {
   }
 
   sidebarBtn.addEventListener('click', () => {
-    sidebar.classList.toggle('hidden');
-  });
-
-  document.querySelectorAll('.acc-toggle').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = document.getElementById(btn.dataset.target);
-      const isHidden = target.classList.toggle('hidden');
-      const label = btn.textContent.slice(2);
-      btn.textContent = `${isHidden ? '>' : 'v'} ${label}`;
-    });
+    const isHidden = filterDrawer.classList.toggle('hidden');
+    sidebarBtn.classList.toggle('active', !isHidden);
   });
 
   document.querySelectorAll('.acc-item[data-ftype]').forEach((btn) => {
@@ -1066,39 +1053,125 @@ function initDashboardPage() {
   refresh();
 }
 
-/* 4. Task Manager (tasks.html) */
+/* 4. Task List Page (tasks.html) */
 function initTasksPage() {
   const scopeDateBtn = document.getElementById('scope-date-btn');
   const scopeAllBtn = document.getElementById('scope-all-btn');
   const taskDateInput = document.getElementById('task-date');
-  const saveTasksBtn = document.getElementById('save-tasks-btn');
   const trashTasksBtn = document.getElementById('trash-tasks-btn');
   const progressFill = document.getElementById('progress-fill');
   const progressText = document.getElementById('progress-text');
+  const listEl = document.getElementById('todo-list');
+  const emptyBox = document.getElementById('empty-box');
+  const emptyMsg = document.getElementById('empty-msg');
 
+  let scope = 'date';
+  taskDateInput.value = appState.selectedDate;
+
+  function getScopedTasks() {
+    const { tasks } = getUserStore();
+    if (scope === 'all') return tasks;
+    return tasks.filter((t) => t.date === appState.selectedDate);
+  }
+
+  function refresh() {
+    updateHeaderUI();
+    taskDateInput.value = appState.selectedDate;
+    taskDateInput.classList.toggle('hidden', scope === 'all');
+
+    const visible = getScopedTasks();
+    const total = visible.length;
+    const doneCount = visible.filter((t) => t.done).length;
+    const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+
+    progressFill.style.width = `${percent}%`;
+    progressText.textContent = `${doneCount}/${total} DONE (${percent}%)`;
+    trashTasksBtn.disabled = total === 0;
+
+    if (total === 0) {
+      listEl.innerHTML = '';
+      emptyMsg.textContent =
+        scope === 'date' ? `No tasks logged for ${appState.selectedDate}.` : 'No tasks added yet.';
+      emptyBox.classList.remove('hidden');
+      return;
+    }
+
+    emptyBox.classList.add('hidden');
+    renderTaskList(listEl, visible, {
+      allowReorder: scope === 'all',
+      showDateBadge: scope === 'all',
+      refresh,
+      showUndo
+    });
+  }
+
+  const showUndo = setupTaskUndo(refresh);
+
+  scopeDateBtn.addEventListener('click', () => {
+    scope = 'date';
+    scopeDateBtn.classList.add('active');
+    scopeAllBtn.classList.remove('active');
+    refresh();
+  });
+
+  scopeAllBtn.addEventListener('click', () => {
+    scope = 'all';
+    scopeAllBtn.classList.add('active');
+    scopeDateBtn.classList.remove('active');
+    refresh();
+  });
+
+  taskDateInput.addEventListener('change', () => {
+    if (!taskDateInput.value) return;
+    appState.selectedDate = taskDateInput.value;
+    saveState();
+    refresh();
+  });
+
+  trashTasksBtn.addEventListener('click', () => {
+    const store = getUserStore();
+    const visible = getScopedTasks();
+    if (visible.length === 0) return;
+
+    const snapshot = cloneTasks(store.tasks);
+    if (scope === 'all') {
+      store.tasks = [];
+    } else {
+      store.tasks = store.tasks.filter((t) => t.date !== appState.selectedDate);
+    }
+    saveState();
+    refresh();
+    showUndo(`Cleared ${visible.length} task${visible.length === 1 ? '' : 's'}.`, snapshot);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key.toLowerCase() === 'n') {
+      e.preventDefault();
+      window.location.href = 'add-task.html';
+    }
+  });
+
+  refresh();
+}
+
+/* 5. Add Task Page (add-task.html) */
+function initAddTaskPage() {
   const form = document.getElementById('add-task-form');
   const titleInput = document.getElementById('todo-input');
   const notesInput = document.getElementById('todo-notes');
+  const entryDateInput = document.getElementById('entry-date');
   const dueInput = document.getElementById('due-date');
   const statusSelect = document.getElementById('task-status');
   const prioritySelect = document.getElementById('priority');
   const tagInput = document.getElementById('tag-input');
   const addTagBtn = document.getElementById('add-tag-btn');
   const draftTagsEl = document.getElementById('draft-tags');
-
   const noticeBar = document.getElementById('task-notice');
-  const listEl = document.getElementById('todo-list');
-  const emptyMsg = document.getElementById('empty-msg');
+  const recentList = document.getElementById('recent-list');
+  const recentEmpty = document.getElementById('recent-empty');
 
-  let scope = 'date';
   let draftTags = [];
-  taskDateInput.value = appState.selectedDate;
-
-  function showNotice(msg) {
-    noticeBar.textContent = msg;
-    noticeBar.classList.remove('hidden');
-    setTimeout(() => noticeBar.classList.add('hidden'), 3000);
-  }
+  entryDateInput.value = appState.selectedDate;
 
   function renderDraftTags() {
     draftTagsEl.innerHTML = '';
@@ -1130,67 +1203,41 @@ function initTasksPage() {
     renderDraftTags();
   }
 
-  function getScopedTasks() {
-    const { tasks } = getUserStore();
-    if (scope === 'all') return tasks;
-    return tasks.filter((t) => t.date === appState.selectedDate);
-  }
-
-  function refresh() {
+  function renderRecent() {
     updateHeaderUI();
-    taskDateInput.value = appState.selectedDate;
-    taskDateInput.classList.toggle('hidden', scope === 'all');
+    recentList.innerHTML = '';
+    const latest = getUserStore().tasks.slice(0, 4);
 
-    const visible = getScopedTasks();
-    const total = visible.length;
-    const doneCount = visible.filter((t) => t.done).length;
-    const percent = total === 0 ? 0 : Math.round((doneCount / total) * 100);
-
-    progressFill.style.width = `${percent}%`;
-    progressText.textContent = `${doneCount}/${total} DONE (${percent}%)`;
-    trashTasksBtn.disabled = total === 0;
-
-    if (total === 0) {
-      listEl.innerHTML = '';
-      emptyMsg.textContent =
-        scope === 'date'
-          ? `No tasks for ${appState.selectedDate}. Add one above!`
-          : 'No tasks yet. Add one above!';
-      emptyMsg.classList.remove('hidden');
+    if (latest.length === 0) {
+      recentEmpty.classList.remove('hidden');
       return;
     }
 
-    emptyMsg.classList.add('hidden');
-    renderTaskList(listEl, visible, {
-      allowReorder: scope === 'all',
-      showDateBadge: scope === 'all',
-      refresh,
-      showUndo
+    recentEmpty.classList.add('hidden');
+    latest.forEach((task) => {
+      const li = document.createElement('li');
+      const title = document.createElement('span');
+      title.style.fontSize = '10px';
+      title.textContent = task.title;
+
+      const right = document.createElement('div');
+      right.className = 'header-right';
+
+      const dateSpan = document.createElement('span');
+      dateSpan.className = 'badge';
+      dateSpan.textContent = task.date;
+
+      const stSpan = document.createElement('span');
+      stSpan.className = `badge ${statusClassMap[task.status] || 'status-ns'}`;
+      stSpan.textContent = task.status;
+
+      right.appendChild(dateSpan);
+      right.appendChild(stSpan);
+      li.appendChild(title);
+      li.appendChild(right);
+      recentList.appendChild(li);
     });
   }
-
-  const showUndo = setupUndo(refresh);
-
-  scopeDateBtn.addEventListener('click', () => {
-    scope = 'date';
-    scopeDateBtn.classList.add('active');
-    scopeAllBtn.classList.remove('active');
-    refresh();
-  });
-
-  scopeAllBtn.addEventListener('click', () => {
-    scope = 'all';
-    scopeAllBtn.classList.add('active');
-    scopeDateBtn.classList.remove('active');
-    refresh();
-  });
-
-  taskDateInput.addEventListener('change', () => {
-    if (!taskDateInput.value) return;
-    appState.selectedDate = taskDateInput.value;
-    saveState();
-    refresh();
-  });
 
   addTagBtn.addEventListener('click', pushDraftTagFromInput);
 
@@ -1201,6 +1248,13 @@ function initTasksPage() {
     }
   });
 
+  entryDateInput.addEventListener('change', () => {
+    if (entryDateInput.value) {
+      appState.selectedDate = entryDateInput.value;
+      saveState();
+    }
+  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const title = titleInput.value.trim();
@@ -1208,6 +1262,8 @@ function initTasksPage() {
 
     if (tagInput.value.trim()) pushDraftTagFromInput();
 
+    const chosenDate = entryDateInput.value || appState.selectedDate;
+    appState.selectedDate = chosenDate;
     const chosenStatus = statusSelect.value;
     const isDone = chosenStatus === 'Completed';
 
@@ -1215,7 +1271,7 @@ function initTasksPage() {
       id: Date.now(),
       title,
       notes: notesInput.value.trim(),
-      date: appState.selectedDate,
+      date: chosenDate,
       dueDate: dueInput.value,
       status: chosenStatus,
       previousStatus: isDone ? 'Not started' : chosenStatus,
@@ -1224,52 +1280,21 @@ function initTasksPage() {
       tags: [...draftTags]
     });
 
+    saveState();
     titleInput.value = '';
     notesInput.value = '';
     dueInput.value = '';
     draftTags = [];
     renderDraftTags();
-    saveState();
-    refresh();
+    titleInput.focus();
+    noticeBar.classList.remove('hidden');
+    renderRecent();
   });
 
-  saveTasksBtn.addEventListener('click', () => {
-    saveState();
-    showNotice('Tasks saved!');
-  });
-
-  trashTasksBtn.addEventListener('click', () => {
-    const store = getUserStore();
-    const visible = getScopedTasks();
-    if (visible.length === 0) return;
-
-    const snapshot = cloneTasks(store.tasks);
-    if (scope === 'all') {
-      store.tasks = [];
-    } else {
-      store.tasks = store.tasks.filter((t) => t.date !== appState.selectedDate);
-    }
-    saveState();
-    refresh();
-    showUndo(`Cleared ${visible.length} task${visible.length === 1 ? '' : 's'}.`, snapshot);
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.key.toLowerCase() === 'n') {
-      e.preventDefault();
-      titleInput.focus();
-    }
-    if (e.ctrlKey && e.key.toLowerCase() === 's') {
-      e.preventDefault();
-      saveState();
-      showNotice('Tasks saved!');
-    }
-  });
-
-  refresh();
+  renderRecent();
 }
 
-/* 5. Diary / Journal Editor (diary.html) */
+/* 6. Diary / Journal Editor (diary.html) */
 function initDiaryPage() {
   const dateInput = document.getElementById('diary-date');
   const starBtn = document.getElementById('star-btn');
@@ -1293,6 +1318,8 @@ function initDiaryPage() {
   const saveBtn = document.getElementById('save-diary-btn');
   const clearBtn = document.getElementById('clear-diary-btn');
   const noticeBar = document.getElementById('diary-notice');
+  const undoBar = document.getElementById('undo-bar');
+  const undoBtn = document.getElementById('undo-btn');
 
   let currentMood = '';
   let isFavorite = false;
@@ -1302,6 +1329,8 @@ function initDiaryPage() {
   let hiddenHtml = '';
   let hiddenText = '';
   let lockAction = 'lock';
+  let deletedDiarySnapshot = null;
+  let diaryUndoTimer = null;
 
   function showNotice(msg) {
     noticeBar.textContent = msg;
@@ -1518,10 +1547,50 @@ function initDiaryPage() {
       showNotice('Unlock this entry first before deleting it.');
       return;
     }
-    delete getUserStore().diaries[appState.selectedDate];
+
+    const diaries = getUserStore().diaries;
+    const current = diaries[appState.selectedDate];
+    const draftTitle = titleInput.value.trim();
+    const draftHtml = editor.innerHTML.trim();
+    const draftText = editor.innerText.trim();
+
+    if (!current && !draftTitle && !draftText) return;
+
+    deletedDiarySnapshot = current
+      ? { ...current }
+      : {
+          date: appState.selectedDate,
+          title: draftTitle,
+          contentHtml: draftHtml,
+          contentText: draftText,
+          mood: currentMood,
+          isFavorite,
+          isLocked: false,
+          password: '',
+          updatedAt: Date.now()
+        };
+
+    delete diaries[appState.selectedDate];
     saveState();
     loadEntryForDate(appState.selectedDate);
-    showNotice('Diary entry cleared.');
+
+    undoBar.classList.remove('hidden');
+    clearTimeout(diaryUndoTimer);
+    diaryUndoTimer = setTimeout(() => {
+      undoBar.classList.add('hidden');
+      deletedDiarySnapshot = null;
+    }, 6000);
+  });
+
+  undoBtn.addEventListener('click', () => {
+    if (!deletedDiarySnapshot) return;
+    getUserStore().diaries[deletedDiarySnapshot.date] = deletedDiarySnapshot;
+    appState.selectedDate = deletedDiarySnapshot.date;
+    deletedDiarySnapshot = null;
+    clearTimeout(diaryUndoTimer);
+    undoBar.classList.add('hidden');
+    saveState();
+    loadEntryForDate(appState.selectedDate);
   });
 
   document.addEventListener('keydown', (e) => {
@@ -1534,7 +1603,7 @@ function initDiaryPage() {
   loadEntryForDate(appState.selectedDate);
 }
 
-/* 6. Favorites Page (favorites.html) */
+/* 7. Favorites Page (favorites.html) */
 function initFavoritesPage() {
   const favCount = document.getElementById('fav-count');
   const favList = document.getElementById('fav-list');
@@ -1638,10 +1707,13 @@ function initFavoritesPage() {
   refresh();
 }
 
-/* 7. Universal Search & History Filter (search.html) */
+/* 8. Universal Search & Collapsible Dynamic Filters (search.html) */
 function initSearchPage() {
   const searchInput = document.getElementById('search-input');
   const typeFilter = document.getElementById('type-filter');
+  const toggleFiltersBtn = document.getElementById('toggle-filters-btn');
+  const advFilters = document.getElementById('advanced-filters');
+
   const moodFilter = document.getElementById('mood-filter');
   const lockFilter = document.getElementById('lock-filter');
   const statusFilter = document.getElementById('status-filter');
@@ -1674,12 +1746,29 @@ function initSearchPage() {
     }
   }
 
+  function syncFilterVisibility() {
+    const t = typeFilter.value;
+    const showDiaryControls = t !== 'tasks';
+    const showTaskControls = t !== 'diary';
+
+    moodFilter.classList.toggle('hidden', !showDiaryControls);
+    lockFilter.classList.toggle('hidden', !showDiaryControls);
+
+    statusFilter.classList.toggle('hidden', !showTaskControls);
+    urgencyFilter.classList.toggle('hidden', !showTaskControls);
+    tagFilter.classList.toggle('hidden', !showTaskControls);
+    sortBy.classList.toggle('hidden', !showTaskControls);
+  }
+
   populateTagDropdown();
 
   if (appState.pendingFilter) {
     const { type, value } = appState.pendingFilter;
     appState.pendingFilter = null;
     saveState();
+
+    advFilters.classList.remove('hidden');
+    toggleFiltersBtn.classList.add('active');
 
     if (type === 'mood') {
       typeFilter.value = 'diary';
@@ -1699,6 +1788,11 @@ function initSearchPage() {
     }
   }
 
+  toggleFiltersBtn.addEventListener('click', () => {
+    const isHidden = advFilters.classList.toggle('hidden');
+    toggleFiltersBtn.classList.toggle('active', !isHidden);
+  });
+
   function getSnippet(text, query) {
     const clean = text.replace(/\s+/g, ' ').trim();
     if (!query || !clean.toLowerCase().includes(query)) {
@@ -1713,14 +1807,15 @@ function initSearchPage() {
   function refresh() {
     updateHeaderUI();
     populateTagDropdown();
+    syncFilterVisibility();
 
     const q = searchInput.value.trim().toLowerCase();
     const entryType = typeFilter.value;
-    const moodVal = moodFilter.value;
-    const lockVal = lockFilter.value;
-    const statusVal = statusFilter.value;
-    const urgVal = urgencyFilter.value;
-    const tagVal = tagFilter.value;
+    const moodVal = entryType === 'tasks' ? 'all' : moodFilter.value;
+    const lockVal = entryType === 'tasks' ? 'all' : lockFilter.value;
+    const statusVal = entryType === 'diary' ? 'all' : statusFilter.value;
+    const urgVal = entryType === 'diary' ? 'all' : urgencyFilter.value;
+    const tagVal = entryType === 'diary' ? 'all' : tagFilter.value;
     const sortMode = sortBy.value;
     const today = getToday();
 
@@ -1877,7 +1972,7 @@ function initSearchPage() {
     emptyMsg.classList.toggle('hidden', total > 0);
   }
 
-  const showUndo = setupUndo(refresh);
+  const showUndo = setupTaskUndo(refresh);
 
   [searchInput, typeFilter, moodFilter, lockFilter, statusFilter, urgencyFilter, tagFilter, sortBy].forEach(
     (el) => {
@@ -1901,7 +1996,7 @@ function initSearchPage() {
   refresh();
 }
 
-/* 8. Completed Tasks Page (completed.html) */
+/* 9. Completed Tasks Page (completed.html) */
 function initCompletedPage() {
   const listEl = document.getElementById('todo-list');
   const emptyMsg = document.getElementById('empty-msg');
@@ -1930,7 +2025,7 @@ function initCompletedPage() {
     });
   }
 
-  const showUndo = setupUndo(refresh);
+  const showUndo = setupTaskUndo(refresh);
 
   clearDoneBtn.addEventListener('click', () => {
     const store = getUserStore();
@@ -1947,7 +2042,7 @@ function initCompletedPage() {
   refresh();
 }
 
-/* 9. Settings & Backup Page (settings.html) */
+/* 10. Settings & Backup Page (settings.html) */
 function initSettingsPage() {
   const bgColorPicker = document.getElementById('bg-color');
   const resetColorBtn = document.getElementById('reset-color');
@@ -2029,7 +2124,7 @@ function initSettingsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ilrl-pixel-${appState.currentUser}-backup.json`;
+    a.download = `bit-by-bit-${appState.currentUser}-backup.json`;
     a.click();
     URL.revokeObjectURL(url);
     showBackupMessage('Exported tasks and diary backup!');
@@ -2082,13 +2177,11 @@ const page = document.body.dataset.page;
 if (page !== 'login' && !appState.currentUser) {
   window.location.href = 'login.html';
 } else {
-  const headerLogout = document.getElementById('header-logout');
-  if (headerLogout) headerLogout.addEventListener('click', logOut);
-
   if (page === 'login') initLoginPage();
   if (page === 'calendar') initCalendarPage();
   if (page === 'dashboard') initDashboardPage();
   if (page === 'tasks') initTasksPage();
+  if (page === 'add-task') initAddTaskPage();
   if (page === 'diary') initDiaryPage();
   if (page === 'favorites') initFavoritesPage();
   if (page === 'search') initSearchPage();
